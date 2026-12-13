@@ -92,6 +92,22 @@ T.it("los lenguajes recientes llevan la herramienta correcta en su plantilla", f
   end
 end)
 
+T.it("rust combina cargo (proyecto) y rustc (archivo suelto)", function()
+  local rust = actions.get_actions().rust
+  local cmds = {}
+
+  for _, label in ipairs(rust.__order) do
+    if type(rust[label]) == "string" then
+      table.insert(cmds, rust[label])
+    end
+  end
+
+  local all = table.concat(cmds, "\n")
+  T.truthy(all:find("cargo run", 1, true), "cargo run se mantiene")
+  T.truthy(all:find("rustc", 1, true), "rustc para archivo suelto")
+  T.truthy(all:find("$binRun", 1, true), "compila y ejecuta")
+end)
+
 T.it("el usuario puede añadir acciones sin perder las default", function()
   local original = config.options
   config.options = vim.tbl_deep_extend("force", vim.deepcopy(config.defaults), {

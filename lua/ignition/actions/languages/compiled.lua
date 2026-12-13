@@ -115,10 +115,14 @@ function M.build(env)
       [BUILD .. " Build"] = 'go build -o "$fileBase' .. shell.EXE_SUFFIX .. '"',
     },
 
-    -- Rust
+    -- Rust (cargo para proyectos; rustc para un .rs suelto sin Cargo.toml)
     rust = {
       [BUILD .. " Build"] = "cargo build",
       [RUN .. " Run"] = "cargo run",
+      [BUILD .. " Compile (rustc)"] = 'rustc "%" -o "$fileBase' .. shell.EXE_SUFFIX .. '"',
+      [RUN .. BUILD .. " Compile & Run (rustc)"] = 'rustc "%" -o "$fileBase'
+        .. shell.EXE_SUFFIX
+        .. '" && $binRun',
     },
 
     -- Kotlin
