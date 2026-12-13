@@ -15,13 +15,41 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Instalar Neovim
-        uses: rhysd/action-setup-vim@v1
-        with:
-          neovim: true
-          version: stable
+      # Instalación manual del release oficial de Neovim. No usamos
+      # rhysd/action-setup-vim porque depende de `unzip`, que la imagen
+      # windows-latest dejó de traer (y también rompió en ubuntu-26.04).
+      # Aquí: zip + Expand-Archive en Windows, tar.gz en Linux/macOS.
+      - name: Instalar Neovim (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://github.com/neovim/neovim/releases/download/stable/nvim-win64.zip'
+          $zip = Join-Path $env:RUNNER_TEMP 'nvim.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP -Force
+          $bin = Join-Path $env:RUNNER_TEMP 'nvim-win64\bin'
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $bin 'nvim.exe') --version
+
+      - name: Instalar Neovim (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ runner.os }}-${{ runner.arch }}" in
+            Linux-X64)   asset=nvim-linux-x86_64.tar.gz;  dir=nvim-linux-x86_64 ;;
+            Linux-ARM64) asset=nvim-linux-arm64.tar.gz;   dir=nvim-linux-arm64 ;;
+            macOS-X64)   asset=nvim-macos-x86_64.tar.gz;  dir=nvim-macos-x86_64 ;;
+            macOS-ARM64) asset=nvim-macos-arm64.tar.gz;   dir=nvim-macos-arm64 ;;
+            *) echo "Plataforma no soportada: ${{ runner.os }}-${{ runner.arch }}"; exit 1 ;;
+          esac
+          curl -fsSL "https://github.com/neovim/neovim/releases/download/stable/${asset}" -o "$RUNNER_TEMP/${asset}"
+          tar -xzf "$RUNNER_TEMP/${asset}" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/${dir}/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/${dir}/bin/nvim" --version
 
       - name: Versión de Neovim
         run: nvim --version
