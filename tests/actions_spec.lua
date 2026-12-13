@@ -110,6 +110,7 @@ T.it("rust combina cargo (proyecto) y rustc (archivo suelto)", function()
   -- cargo run ya compila y ejecuta: la acción combinada debe existir
   local icons = config.options.icons
   T.eq("cargo run", rust[icons.run .. icons.build .. " Build & Run (cargo)"], "build & run con cargo")
+  T.eq("cargo run", rust[icons.run .. " Run (cargo)"], "run con cargo")
   T.eq("cargo build", rust[icons.build .. " Build (cargo)"], "build con cargo")
 end)
 
