@@ -115,10 +115,12 @@ function M.build(env)
       [BUILD .. " Build"] = 'go build -o "$fileBase' .. shell.EXE_SUFFIX .. '"',
     },
 
-    -- Rust (cargo para proyectos; rustc para un .rs suelto sin Cargo.toml)
+    -- Rust (cargo para proyectos; rustc para un .rs suelto sin Cargo.toml).
+    -- `cargo run` ya compila y ejecuta en un paso, así que la acción combinada
+    -- es la forma idiomática de "build & run" con cargo.
     rust = {
-      [BUILD .. " Build"] = "cargo build",
-      [RUN .. " Run"] = "cargo run",
+      [BUILD .. " Build (cargo)"] = "cargo build",
+      [RUN .. BUILD .. " Build & Run (cargo)"] = "cargo run",
       [BUILD .. " Compile (rustc)"] = 'rustc "%" -o "$fileBase' .. shell.EXE_SUFFIX .. '"',
       [RUN .. BUILD .. " Compile & Run (rustc)"] = 'rustc "%" -o "$fileBase'
         .. shell.EXE_SUFFIX

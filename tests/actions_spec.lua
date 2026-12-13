@@ -106,6 +106,11 @@ T.it("rust combina cargo (proyecto) y rustc (archivo suelto)", function()
   T.truthy(all:find("cargo run", 1, true), "cargo run se mantiene")
   T.truthy(all:find("rustc", 1, true), "rustc para archivo suelto")
   T.truthy(all:find("$binRun", 1, true), "compila y ejecuta")
+
+  -- cargo run ya compila y ejecuta: la acción combinada debe existir
+  local icons = config.options.icons
+  T.eq("cargo run", rust[icons.run .. icons.build .. " Build & Run (cargo)"], "build & run con cargo")
+  T.eq("cargo build", rust[icons.build .. " Build (cargo)"], "build con cargo")
 end)
 
 T.it("el usuario puede añadir acciones sin perder las default", function()
